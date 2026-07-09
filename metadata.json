@@ -1,0 +1,6 @@
+{
+  "name": "한능검 초고속 기본 개념 & 기출 정복",
+  "description": "한국사능력검정시험 대비 단답형 반복 학습 및 기출문제 연계 풀이 앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
