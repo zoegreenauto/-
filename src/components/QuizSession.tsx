@@ -39,9 +39,9 @@ export default function QuizSession({
 
   const currentQuestion: QuizQuestion = chapter.questions[currentIndex];
 
-  // 한글 자소 및 단어 판정 유틸리티
+  // 한글 자소 및 단어 판정 유틸리티 (공백, 쉼표, 가운뎃점·마침표 무시)
   const cleanString = (str: string) => {
-    return str.replace(/\s+/g, '').toLowerCase().trim();
+    return str.replace(/[\s,·・.]/g, '').toLowerCase().trim();
   };
 
   const handleCheckAnswer = () => {
@@ -136,7 +136,7 @@ export default function QuizSession({
           <div className="min-h-[140px] flex flex-col justify-center py-4">
             <h2 className="text-lg md:text-xl font-bold text-slate-800 leading-relaxed text-center">
               {/* 빈칸 뚫린 텍스트 렌더링 */}
-              {currentQuestion.text.split('[□□]').map((part, i, arr) => (
+              {currentQuestion.text.split(/\[[^\]]+\]/).map((part, i, arr) => (
                 <React.Fragment key={i}>
                   {part}
                   {i < arr.length - 1 && (
@@ -146,19 +146,6 @@ export default function QuizSession({
                   )}
                 </React.Fragment>
               ))}
-              {/* [□□□□□] 형태로 빈 칸이 명시된 경우도 안전히 처리 */}
-              {currentQuestion.text.includes('[□□]') ? null : (
-                currentQuestion.text.split(/\[.*?\]/).map((part, i, arr) => (
-                  <React.Fragment key={i}>
-                    {part}
-                    {i < arr.length - 1 && (
-                      <span className="inline-block px-3 py-1 mx-1.5 bg-amber-50 text-amber-800 font-extrabold rounded-lg border-2 border-dashed border-amber-300 shadow-sm">
-                        ?
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))
-              )}
             </h2>
           </div>
 
@@ -169,7 +156,11 @@ export default function QuizSession({
                 <input
                   id="quiz-input-field"
                   type="text"
-                  placeholder="정답 단어를 적어주세요."
+                  placeholder={
+                    currentQuestion.answer.includes(',')
+                      ? "빈칸 순서대로 쉼표(,)로 구분해 적어주세요."
+                      : "정답 단어를 적어주세요."
+                  }
                   value={userAnswer}
                   onChange={(e) => setUserAnswer(e.target.value)}
                   onKeyDown={(e) => {

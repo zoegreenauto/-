@@ -188,8 +188,8 @@ export default function App() {
     const totalChapters = chaptersData.length;
     const completedChapters = chaptersData.filter(ch => {
       const chapProg = progress.chapterProgress[ch.id];
-      if (!chapProg) return false;
-      const rate = (chapProg.highestScore / chapProg.totalQuestions) * 100;
+      if (!chapProg || ch.questions.length === 0) return false;
+      const rate = (chapProg.highestScore / ch.questions.length) * 100;
       return rate >= 90;
     }).length;
 
@@ -198,7 +198,7 @@ export default function App() {
     if (isUnlocked) {
       setCurrentView('exam');
     } else {
-      showNotificationMessage(`잠깐! 아직 개념 습득이 부족합니다. 12개 영역을 모두 90% 이상 달성해야 빗장이 열립니다. (현재 ${completedChapters}/${totalChapters}개 완료)`, "error");
+      showNotificationMessage(`잠깐! 아직 개념 습득이 부족합니다. 전체 ${totalChapters}개 강좌를 모두 90% 이상 달성해야 빗장이 열립니다. (현재 ${completedChapters}/${totalChapters}개 완료)`, "error");
     }
   };
 
@@ -206,8 +206,8 @@ export default function App() {
   const totalChaptersCount = chaptersData.length;
   const currentCompletedCount = chaptersData.filter(ch => {
     const chapProg = progress.chapterProgress[ch.id];
-    if (!chapProg) return false;
-    return (chapProg.highestScore / chapProg.totalQuestions) >= 0.9;
+    if (!chapProg || ch.questions.length === 0) return false;
+    return (chapProg.highestScore / ch.questions.length) >= 0.9;
   }).length;
   const overallProgressPercent = Math.round((currentCompletedCount / totalChaptersCount) * 100);
 
